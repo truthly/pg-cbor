@@ -2,6 +2,7 @@
 -- https://tools.ietf.org/html/rfc7049#appendix-A
 --
 BEGIN;
+\set VERBOSITY TERSE
 CREATE EXTENSION IF NOT EXISTS cbor;
 --   +------------------------------+------------------------------------+
 --   | Diagnostic                   | Encoded                            |
@@ -258,134 +259,54 @@ SELECT cbor.to_jsonb('\xfbc010666666666666');
 SAVEPOINT infinity;
 SELECT cbor.to_jsonb('\xf97c00');
 ERROR:  Infinity value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/infinity_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.infinity_value() with user-defined function returning a substitue value, e.g. JSON null, if Infinity values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.infinity_value(boolean) line 3 at RAISE
-PL/pgSQL function cbor.next_float_half(bytea) line 16 at RETURN
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 10 at RETURN
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO infinity;
 --   |                              |                                    |
 --   | NaN                          | 0xf97e00                           |
 SAVEPOINT nan;
 SELECT cbor.to_jsonb('\xf97e00');
 ERROR:  NaN value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/nan_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.nan_value() with user-defined function returning a substitue value, e.g. JSON null, if NaN values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.nan_value() line 3 at RAISE
-PL/pgSQL function cbor.next_float_half(bytea) line 18 at RETURN
-SQL expression "cbor.next_float_half(substring(cbor,2))"
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 10 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO nan;
 --   |                              |                                    |
 --   | -Infinity                    | 0xf9fc00                           |
 SAVEPOINT infinity;
 SELECT cbor.to_jsonb('\xf9fc00');
 ERROR:  -Infinity value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/infinity_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.infinity_value() with user-defined function returning a substitue value, e.g. JSON null, if Infinity values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.infinity_value(boolean) line 3 at RAISE
-SQL expression "ROW(substring(cbor,3), cbor.infinity_value(sign))::cbor.next_state"
-PL/pgSQL function cbor.next_float_half(bytea) line 16 at RETURN
-SQL expression "cbor.next_float_half(substring(cbor,2))"
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 10 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO infinity;
 --   |                              |                                    |
 --   | Infinity                     | 0xfa7f800000                       |
 SAVEPOINT infinity;
 SELECT cbor.to_jsonb('\xfa7f800000');
 ERROR:  Infinity value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/infinity_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.infinity_value() with user-defined function returning a substitue value, e.g. JSON null, if Infinity values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.infinity_value(boolean) line 3 at RAISE
-PL/pgSQL function cbor.next_float_single(bytea) line 23 at RETURN
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 12 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO infinity;
 --   |                              |                                    |
 --   | NaN                          | 0xfa7fc00000                       |
 SAVEPOINT nan;
 SELECT cbor.to_jsonb('\xfa7fc00000');
 ERROR:  NaN value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/nan_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.nan_value() with user-defined function returning a substitue value, e.g. JSON null, if NaN values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.nan_value() line 3 at RAISE
-PL/pgSQL function cbor.next_float_single(bytea) line 25 at RETURN
-SQL expression "cbor.next_float_single(substring(cbor,2))"
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 12 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO nan;
 --   |                              |                                    |
 --   | -Infinity                    | 0xfaff800000                       |
 SAVEPOINT infinity;
 SELECT cbor.to_jsonb('\xfaff800000');
 ERROR:  -Infinity value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/infinity_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.infinity_value() with user-defined function returning a substitue value, e.g. JSON null, if Infinity values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.infinity_value(boolean) line 3 at RAISE
-SQL expression "ROW(substring(cbor,5), cbor.infinity_value(sign))::cbor.next_state"
-PL/pgSQL function cbor.next_float_single(bytea) line 23 at RETURN
-SQL expression "cbor.next_float_single(substring(cbor,2))"
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 12 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO infinity;
 --   |                              |                                    |
 --   | Infinity                     | 0xfb7ff0000000000000               |
 SAVEPOINT infinity;
 SELECT cbor.to_jsonb('\xfb7ff0000000000000');
 ERROR:  Infinity value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/infinity_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.infinity_value() with user-defined function returning a substitue value, e.g. JSON null, if Infinity values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.infinity_value(boolean) line 3 at RAISE
-PL/pgSQL function cbor.next_float_double(bytea) line 27 at RETURN
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 14 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO infinity;
 --   |                              |                                    |
 --   | NaN                          | 0xfb7ff8000000000000               |
 SAVEPOINT nan;
 SELECT cbor.to_jsonb('\xfb7ff8000000000000');
 ERROR:  NaN value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/nan_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.nan_value() with user-defined function returning a substitue value, e.g. JSON null, if NaN values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.nan_value() line 3 at RAISE
-PL/pgSQL function cbor.next_float_double(bytea) line 29 at RETURN
-SQL expression "cbor.next_float_double(substring(cbor,2))"
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 14 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO nan;
 --   |                              |                                    |
 --   | -Infinity                    | 0xfbfff0000000000000               |
 SAVEPOINT infinity;
 SELECT cbor.to_jsonb('\xfbfff0000000000000');
 ERROR:  -Infinity value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/infinity_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.infinity_value() with user-defined function returning a substitue value, e.g. JSON null, if Infinity values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.infinity_value(boolean) line 3 at RAISE
-SQL expression "ROW(substring(cbor,9), cbor.infinity_value(sign))::cbor.next_state"
-PL/pgSQL function cbor.next_float_double(bytea) line 27 at RETURN
-SQL expression "cbor.next_float_double(substring(cbor,2))"
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 14 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO infinity;
 --   |                              |                                    |
 --   | false                        | 0xf4                               |
@@ -416,13 +337,6 @@ SELECT cbor.to_jsonb('\xf6');
 SAVEPOINT undefined;
 SELECT cbor.to_jsonb('\xf7');
 ERROR:  Undefined value has no direct analog in JSON.
-DETAIL:  See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/undefined_value.sql for examples on such user-defined functions.
-HINT:  Replace cbor.undefined_value() with user-defined function returning a substitue value, e.g. JSON null, if Undefined values are expected and needs to be handled.
-CONTEXT:  PL/pgSQL function cbor.undefined_value() line 3 at RAISE
-PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 16 at RETURN
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO undefined;
 --   |                              |                                    |
 --   | simple(16)                   | 0xf0                               |
@@ -437,10 +351,6 @@ SELECT cbor.to_jsonb('\xf0');
 SAVEPOINT incorrect_simple;
 SELECT cbor.to_jsonb('\xf818');
 ERROR:  major type 7, additional information 24, data_value(24) < 32 (incorrect)
-CONTEXT:  PL/pgSQL function cbor.major_type_7(bytea,text,integer,integer,numeric) line 26 at RAISE
-SQL expression "cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)"
-PL/pgSQL function cbor.next_item(bytea,text) line 27 at RETURN
-SQL function "to_jsonb" statement 1
 ROLLBACK TO incorrect_simple;
 --   |                              |                                    |
 --   | simple(255)                  | 0xf8ff                             |

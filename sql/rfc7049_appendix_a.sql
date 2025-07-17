@@ -3,6 +3,8 @@
 --
 BEGIN;
 
+\set VERBOSITY TERSE
+
 CREATE EXTENSION IF NOT EXISTS cbor;
 
 --   +------------------------------+------------------------------------+

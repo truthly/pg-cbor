@@ -2,7 +2,9 @@ EXTENSION = cbor
 DATA = \
 	cbor--1.0.sql \
 	cbor--1.0--1.1.sql \
-	cbor--1.1.sql
+	cbor--1.1.sql \
+	cbor--1.1--1.2.sql \
+	cbor--1.2.sql
 
 REGRESS = \
 	rfc7049_appendix_a \
@@ -16,13 +18,13 @@ REGRESS = \
 	major_type_5 \
 	too_little_data
 
-EXTRA_CLEAN = cbor--1.1.sql
+EXTRA_CLEAN = cbor--1.2.sql cbor--1.1--1.2.sql
 
 PG_CONFIG = pg_config
 PGXS := $(shell $(PG_CONFIG) --pgxs)
 include $(PGXS)
 
-all: cbor--1.1.sql
+all: cbor--1.2.sql cbor--1.1--1.2.sql
 
 SQL_SRC = \
   complain_header.sql \
@@ -55,17 +57,16 @@ SQL_SRC = \
 	FUNCTIONS/next_indefinite_byte_string.sql \
 	FUNCTIONS/next_indefinite_text_string.sql \
 	FUNCTIONS/next_tag.sql \
-  FUNCTIONS/to_jsonb.sql \
-  FUNCTIONS/to_jsonb_array.sql \
+	FUNCTIONS/to_jsonb.sql \
+	FUNCTIONS/to_jsonb_array.sql \
 	COMMENTS/next_state.sql
 
-cbor--1.1.sql: $(SQL_SRC)
+cbor--1.2.sql: $(SQL_SRC)
 	cat $^ > $@
 
 SQL_SRC = \
   complain_header.sql \
-	FUNCTIONS/major_type_2.sql \
-	FUNCTIONS/next_item.sql
+	FUNCTIONS/to_jsonb_array.sql
 
-cbor--1.0--1.1.sql: $(SQL_SRC)
+cbor--1.1--1.2.sql: $(SQL_SRC)
 	cat $^ > $@
