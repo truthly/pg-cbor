@@ -8,7 +8,7 @@ CREATE OR REPLACE FUNCTION cbor.substitute_value(cbor bytea, major_type integer,
 RETURNS jsonb
 LANGUAGE plpgsql
 AS $$
-BEGIN;
+BEGIN
 RAISE EXCEPTION 'major_type % additional_type % has no direct analog in JSON.', major_type, additional_type
 USING HINT = 'Replace cbor.substitute_value() with user-defined function returning a substitue value, e.g. JSON null, if such values are expected and needs to be handled.',
       DETAIL = 'See: https://github.com/truthly/pg-cbor/blob/master/FUNCTIONS/substitute_value.sql for examples on such user-defined functions.';

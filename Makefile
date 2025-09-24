@@ -41,6 +41,8 @@ SQL_SRC = \
 	FUNCTIONS/next_float_half.sql \
 	FUNCTIONS/next_float_single.sql \
 	FUNCTIONS/next_float_double.sql \
+	FUNCTIONS/next_indefinite_byte_string.sql \
+	FUNCTIONS/next_indefinite_text_string.sql \
 	FUNCTIONS/major_type_0.sql \
 	FUNCTIONS/major_type_1.sql \
 	FUNCTIONS/major_type_2.sql \
@@ -54,8 +56,6 @@ SQL_SRC = \
 	FUNCTIONS/next_map.sql \
 	FUNCTIONS/next_indefinite_array.sql \
 	FUNCTIONS/next_indefinite_map.sql \
-	FUNCTIONS/next_indefinite_byte_string.sql \
-	FUNCTIONS/next_indefinite_text_string.sql \
 	FUNCTIONS/next_tag.sql \
 	FUNCTIONS/to_jsonb.sql \
 	FUNCTIONS/to_jsonb_array.sql \

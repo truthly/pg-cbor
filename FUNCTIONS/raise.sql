@@ -1,5 +1,10 @@
-CREATE OR REPLACE FUNCTION cbor.raise(message text, debug json, dummy_return_value anyelement)
-RETURNS anyelement
+CREATE OR REPLACE FUNCTION cbor.raise
+(
+  message TEXT,
+  debug JSON,
+  dummy_return_value ANYELEMENT
+)
+RETURNS ANYELEMENT
 LANGUAGE plpgsql
 AS $$
 BEGIN
