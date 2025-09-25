@@ -9,8 +9,9 @@ SELECT cbor.to_jsonb('\x4cf09fa7acf09f909863626f72');
 SAVEPOINT too_little_data;
 SELECT cbor.to_jsonb('\x4cf09fa7acf09f909863626f');
 ERROR:  too little data
-CONTEXT:  PL/pgSQL function cbor.major_type_2(bytea,text,integer,integer,numeric) line 5 at RAISE
-PL/pgSQL function cbor.next_item(bytea,text) line 23 at RETURN
+CONTEXT:  PL/pgSQL function cbor.raise(text,json,anyelement) line 6 at RAISE
+SQL function "major_type_2" statement 1
+SQL function "next_item" statement 1
 SQL function "to_jsonb" statement 1
 ROLLBACK TO too_little_data;
 SELECT cbor.to_jsonb('\x6cf09fa7acf09f909863626f72');
@@ -22,8 +23,9 @@ SELECT cbor.to_jsonb('\x6cf09fa7acf09f909863626f72');
 SAVEPOINT too_little_data;
 SELECT cbor.to_jsonb('\x6cf09fa7acf09f909863626f');
 ERROR:  too little data
-CONTEXT:  PL/pgSQL function cbor.major_type_3(bytea,text,integer,integer,numeric) line 5 at RAISE
-PL/pgSQL function cbor.next_item(bytea,text) line 20 at RETURN
+CONTEXT:  PL/pgSQL function cbor.raise(text,json,anyelement) line 6 at RAISE
+SQL function "major_type_3" statement 1
+SQL function "next_item" statement 1
 SQL function "to_jsonb" statement 1
 ROLLBACK TO too_little_data;
 ROLLBACK;

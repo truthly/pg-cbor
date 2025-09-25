@@ -5,9 +5,9 @@
 -- https://tools.ietf.org/html/rfc8949#section-6.1
 --
 CREATE OR REPLACE FUNCTION cbor.nan_value()
-RETURNS jsonb
-LANGUAGE plpgsql
-AS $$
+RETURNS JSONB
+LANGUAGE plpgsql AS
+$$
 BEGIN
 RAISE EXCEPTION 'NaN value has no direct analog in JSON.'
 USING HINT = 'Replace cbor.nan_value() with user-defined function returning a substitue value, e.g. JSON null, if NaN values are expected and needs to be handled.',
@@ -26,18 +26,18 @@ $$;
 
 /*
 CREATE OR REPLACE FUNCTION cbor.nan_value()
-RETURNS jsonb
+RETURNS JSONB
 LANGUAGE sql
 AS $$
-SELECT 'null'::jsonb;
+SELECT 'null'::JSONB;
 $$;
 */
 
 /*
 CREATE OR REPLACE FUNCTION cbor.nan_value()
-RETURNS jsonb
+RETURNS JSONB
 LANGUAGE sql
 AS $$
-SELECT '"NaN"'::jsonb;
+SELECT '"NaN"'::JSONB;
 $$;
 */

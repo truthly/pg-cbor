@@ -4,8 +4,8 @@
 --
 -- https://tools.ietf.org/html/rfc8949#section-6.1
 --
-CREATE OR REPLACE FUNCTION cbor.infinity_value(sign boolean)
-RETURNS jsonb
+CREATE OR REPLACE FUNCTION cbor.infinity_value(sign BOOLEAN)
+RETURNS JSONB
 LANGUAGE plpgsql
 AS $$
 BEGIN
@@ -25,19 +25,19 @@ $$;
 --
 
 /*
-CREATE OR REPLACE FUNCTION cbor.infinity_value(sign boolean)
-RETURNS jsonb
+CREATE OR REPLACE FUNCTION cbor.infinity_value(sign BOOLEAN)
+RETURNS JSONB
 LANGUAGE sql
 AS $$
-SELECT 'null'::jsonb;
+SELECT 'null'::JSONB;
 $$;
 */
 
 /*
-CREATE OR REPLACE FUNCTION cbor.infinity_value(sign boolean)
-RETURNS jsonb
+CREATE OR REPLACE FUNCTION cbor.infinity_value(sign BOOLEAN)
+RETURNS JSONB
 LANGUAGE sql
 AS $$
-SELECT CASE WHEN sign THEN '"-Infinity"'::jsonb ELSE '"Infinity"'::jsonb END
+SELECT CASE WHEN sign THEN '"-Infinity"'::JSONB ELSE '"Infinity"'::JSONB END
 $$;
 */

@@ -1,36 +1,64 @@
-CREATE OR REPLACE FUNCTION cbor.next_item(cbor bytea, encode_binary_format text)
+CREATE OR REPLACE FUNCTION cbor.next_item
+(
+  cbor BYTEA,
+  encode_binary_format TEXT
+)
 RETURNS cbor.next_state
 IMMUTABLE
-LANGUAGE plpgsql
-AS $$
-DECLARE
-major_type constant integer := (get_byte(cbor,0) >> 5) & '111'::bit(3)::integer;
-additional_type constant integer :=  get_byte(cbor,0) & '11111'::bit(5)::integer;
-length_bytes constant integer := 8 >> (27 - additional_type);
-data_value numeric := 0;
-BEGIN
-IF additional_type <= 23 THEN
-  data_value := additional_type::numeric;
-ELSIF additional_type BETWEEN 24 AND 27 THEN
-  SELECT
-    floor(SUM(get_byte(cbor,byte_pos) * 2::numeric^(8*(length_bytes-byte_pos))))
-  INTO data_value
-  FROM generate_series(1,length_bytes) AS byte_pos;
-END IF;
---
--- Sorted by observed frequency from real-life WebAuthn examples
--- to hit the matching case as early as possible.
---
-IF    major_type = 3 THEN RETURN cbor.major_type_3(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 5 THEN RETURN cbor.major_type_5(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 1 THEN RETURN cbor.major_type_1(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 2 THEN RETURN cbor.major_type_2(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 4 THEN RETURN cbor.major_type_4(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 0 THEN RETURN cbor.major_type_0(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 6 THEN RETURN cbor.major_type_6(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSIF major_type = 7 THEN RETURN cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value);
-ELSE
-  RAISE EXCEPTION 'not implemented, major_type %, additional_type %', major_type, additional_type;
-END IF;
+BEGIN ATOMIC
+WITH
+q1(major_type,additional_type) AS
+(
+    VALUES
+    (
+        (get_byte(cbor,0) >> 5) & 0b111,
+        get_byte(cbor,0) & 0b11111
+    )
+),
+q2(major_type,additional_type,length_bytes) AS
+(
+    SELECT
+        *,
+        (8 >> (27 - additional_type))::INTEGER
+    FROM q1
+),
+vars(major_type,additional_type,length_bytes,data_value) AS
+(
+    SELECT
+        *,
+        CASE
+            WHEN additional_type <= 23
+            THEN additional_type
+            WHEN additional_type BETWEEN 24 AND 27
+            THEN
+            (
+                SELECT
+                    floor(SUM(get_byte(cbor,byte_pos) * 2::NUMERIC^(8*(length_bytes-byte_pos))))
+                FROM generate_series(1,length_bytes) AS byte_pos
+            )
+        END::NUMERIC
+    FROM q2
+)
+SELECT
+    --
+    -- Sorted by observed frequency from real-life WebAuthn examples
+    -- to hit the matching case as early as possible.
+    --
+    CASE major_type
+    WHEN 3 THEN cbor.major_type_3(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 5 THEN cbor.major_type_5(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 1 THEN cbor.major_type_1(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 2 THEN cbor.major_type_2(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 4 THEN cbor.major_type_4(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 0 THEN cbor.major_type_0(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 6 THEN cbor.major_type_6(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    WHEN 7 THEN cbor.major_type_7(cbor,encode_binary_format,additional_type,length_bytes,data_value)
+    ELSE cbor.raise
+    (
+        'not implemented',
+        json_build_object('major_type',major_type,'additional_type',additional_type),
+        NULL::cbor.next_state
+    )
+    END
+FROM vars;
 END;
-$$;

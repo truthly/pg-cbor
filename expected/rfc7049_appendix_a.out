@@ -350,7 +350,7 @@ SELECT cbor.to_jsonb('\xf0');
 --   | simple(24)                   | 0xf818                             |
 SAVEPOINT incorrect_simple;
 SELECT cbor.to_jsonb('\xf818');
-ERROR:  major type 7, additional information 24, data_value(24) < 32 (incorrect)
+ERROR:  incorrect data_value, less than 32 {"major_type" : 7, "additional_type" : 24, "data_value" : 24}
 ROLLBACK TO incorrect_simple;
 --   |                              |                                    |
 --   | simple(255)                  | 0xf8ff                             |

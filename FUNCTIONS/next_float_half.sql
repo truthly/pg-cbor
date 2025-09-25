@@ -1,29 +1,38 @@
-CREATE OR REPLACE FUNCTION cbor.next_float_half(cbor bytea)
+CREATE OR REPLACE FUNCTION cbor.next_float_half(cbor BYTEA)
 RETURNS cbor.next_state
 IMMUTABLE
-LANGUAGE plpgsql
-AS $$
+BEGIN ATOMIC
 -- https://tools.ietf.org/html/rfc7049#appendix-D
-DECLARE
-sign boolean;
-half int := (get_byte(cbor,0) << 8) + get_byte(cbor,1);
-exp int := (half >> 10) & x'1f'::int;
-mant int := half & x'3ff'::int;
-val float8;
-BEGIN
-sign := (half & x'8000'::int) != 0;
-IF exp = 0 THEN
-  val := mant * 2^(-24);
-ELSIF exp != 31 THEN
-  val := (mant + 1024) * 2^(exp-25);
-ELSIF mant = 0 THEN
-    RETURN ROW(substring(cbor,3), cbor.infinity_value(sign))::cbor.next_state;
-ELSE
-    RETURN ROW(substring(cbor,3), cbor.nan_value())::cbor.next_state;
-END IF;
-IF sign THEN
-  val := -val;
-END IF;
-RETURN ROW(substring(cbor,3), pg_catalog.to_jsonb(val))::cbor.next_state;
+WITH
+q1(half) AS
+(
+    VALUES
+    (
+        (get_byte(cbor,0) << 8) + get_byte(cbor,1)
+    )
+),
+vars(half,sign,exp,mant) AS
+(
+    SELECT
+        half,
+        (half & x'8000'::INTEGER) != 0,
+        (half >> 10) & x'1f'::INTEGER,
+        half & x'3ff'::INTEGER
+    FROM q1
+)
+SELECT
+    CASE
+        WHEN exp = 0 AND NOT sign
+        THEN (substring(cbor,3), pg_catalog.to_jsonb(mant * 2^(-24)))::cbor.next_state
+        WHEN exp = 0 AND sign
+        THEN (substring(cbor,3), pg_catalog.to_jsonb(-(mant * 2^(-24))))::cbor.next_state
+        WHEN exp != 31 AND NOT sign
+        THEN (substring(cbor,3), pg_catalog.to_jsonb((mant + 1024) * 2^(exp-25)))::cbor.next_state
+        WHEN exp != 31 AND sign
+        THEN (substring(cbor,3), pg_catalog.to_jsonb(-((mant + 1024) * 2^(exp-25))))::cbor.next_state
+        WHEN mant = 0
+        THEN (substring(cbor,3), cbor.infinity_value(sign))::cbor.next_state
+        ELSE (substring(cbor,3), cbor.nan_value())::cbor.next_state
+    END
+FROM vars;
 END;
-$$;
